@@ -274,9 +274,9 @@ Este projeto está licenciado sob a Licença MIT - veja o arquivo [LICENSE](LICE
 
 ## 📞 Contato
 
-- 📧 Email: roberto.carlos.silva@exemplo.com
-- 💼 LinkedIn: [Roberto Carlos da Silva](https://linkedin.com/in/roberto-carlos-silva)
-- 🐙 GitHub: [robertocarlos](https://github.com/robertocarlos)
+- 📧 Email: robertonortem@gmail.com
+- 💼 LinkedIn: [Roberto Carlos da Silva](https://www.linkedin.com/in/roberto-carlos-da-silva-500b5027/)
+- 🐙 GitHub: [robertocarlos](https://github.com/robertonortem)
 
 ---
 
