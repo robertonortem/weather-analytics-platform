@@ -146,7 +146,7 @@ def test_retry_backoff_recovers_after_transient_error(tmp_path):
         fetched = etl.fetch_weather_data("Vitória,BR", run_id="run-retry")
 
     assert fetched is not None
-    raw, rec = fetched
+    _raw, rec = fetched
     assert rec["city_name"] == "Vitória"
     assert etl.stats["api_calls"] == 2
     assert etl.stats["failed_calls"] == 1
