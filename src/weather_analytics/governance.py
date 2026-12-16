@@ -191,3 +191,46 @@ class GovernanceService:
             "missing_assets": missing_assets,
             "is_compliant": len(missing_assets) == 0,
         }
+
+    # Mapeamento política do catálogo -> (tabela, coluna de tempo) usado na retenção.
+    RETENTION_TARGETS = {
+        "bronze_raw_days": ("weather_raw_bronze", "ingested_at"),
+        "silver_curated_days": ("weather_data", "collected_at"),
+        "quarantine_days": ("weather_quarantine", "quarantined_at"),
+        "audit_runs_days": ("etl_runs", "started_at"),
+    }
+
+    def apply_retention(self, dry_run: bool = True) -> Dict[str, Any]:
+        """
+        Aplica a política de retenção declarada em `governance/data_catalog.yaml`.
+
+        Com ``dry_run=True`` (padrão) apenas conta os registros elegíveis ao expurgo,
+        permitindo revisão antes da exclusão definitiva (ciclo de vida do dado).
+        """
+        initialize_medallion_schema(self.db_path)
+        catalog = yaml.safe_load(self.catalog_path.read_text(encoding="utf-8"))
+        policy: Dict[str, int] = catalog.get("retention_policy", {})
+
+        results: Dict[str, Dict[str, Any]] = {}
+        with DatabaseManager(self.db_path) as cursor:
+            for policy_key, (table, ts_column) in self.RETENTION_TARGETS.items():
+                days = policy.get(policy_key)
+                if days is None:
+                    continue
+                where = f"julianday({ts_column}) < julianday('now', ?)"
+                params = (f"-{int(days)} days",)
+                if table == "etl_runs":
+                    # Execuções em andamento nunca são expurgadas.
+                    where += " AND status != 'RUNNING'"
+                cursor.execute(f"SELECT COUNT(*) FROM {table} WHERE {where}", params)
+                eligible = cursor.fetchone()[0]
+                if not dry_run and eligible:
+                    cursor.execute(f"DELETE FROM {table} WHERE {where}", params)
+                results[table] = {"retention_days": int(days), "eligible": eligible}
+
+        return {
+            "dry_run": dry_run,
+            "tables": results,
+            "total_eligible": sum(r["eligible"] for r in results.values()),
+        }
+

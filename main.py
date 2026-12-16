@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-Entrypoint da Weather Analytics Platform (v2.0 — Medallion & Data Governance).
+Entrypoint da Weather Analytics Platform (v2.1 — Medallion & Data Governance).
 
 Uso:
   python main.py                     # Menu interativo completo
   python main.py --governance-report # Auditoria de qualidade, linhagem e catálogo (offline)
+  python main.py --retention-report  # Simula a política de retenção do catálogo (dry-run)
+  python main.py --apply-retention   # Aplica o expurgo de registros vencidos
   python main.py --dashboard         # Dashboard executivo da camada Gold (offline)
 """
 
@@ -38,10 +40,28 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Exibe o Dashboard Executivo a partir da camada Gold sem novas chamadas de API.",
     )
+    parser.add_argument(
+        "--retention-report",
+        action="store_true",
+        help="Simula a política de retenção do catálogo (dry-run, nada é apagado).",
+    )
+    parser.add_argument(
+        "--apply-retention",
+        action="store_true",
+        help="Aplica a política de retenção do catálogo, expurgando registros vencidos.",
+    )
     return parser.parse_args(argv)
 
 
+def _ensure_utf8_output() -> None:
+    """Evita UnicodeEncodeError em consoles Windows (cp1252) ao imprimir emojis/box chars."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> bool:
+    _ensure_utf8_output()
     args = parse_args(argv)
     config = Config()
 
@@ -53,6 +73,16 @@ def main(argv: list[str] | None = None) -> bool:
         catalog = gov.validate_catalog_against_db()
         viz.display_governance_report(kpis, audit, catalog)
         return catalog["is_compliant"]
+
+    if args.retention_report or args.apply_retention:
+        gov = GovernanceService(db_path=config.DATABASE_PATH)
+        result = gov.apply_retention(dry_run=not args.apply_retention)
+        mode = "SIMULAÇÃO (dry-run)" if result["dry_run"] else "EXPURGO APLICADO"
+        print(f"🗂️  Política de retenção — {mode}")
+        for table, info in result["tables"].items():
+            print(f"  - {table}: {info['eligible']} registro(s) além de {info['retention_days']} dias")
+        print(f"  Total elegível: {result['total_eligible']}")
+        return True
 
     if args.dashboard:
         analytics = WeatherAnalytics(config.DATABASE_PATH)

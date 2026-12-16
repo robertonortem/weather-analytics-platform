@@ -32,3 +32,6 @@ jobs:
 
       - name: Run offline Governance & Catalog audit
         run: python main.py --governance-report
+
+      - name: Simulate data retention policy (dry-run)
+        run: python main.py --retention-report

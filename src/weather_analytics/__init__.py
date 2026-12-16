@@ -11,7 +11,7 @@ from .quality import DataQualityValidator, QualityResult
 from .scheduler import SchedulerManager
 from .security import APIKeyManager, SecureCrypto
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 __all__ = [
     "APIKeyManager",

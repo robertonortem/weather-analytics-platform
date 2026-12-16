@@ -167,22 +167,28 @@ API_TIMEOUT = 15
 - Limpeza automática
 - Logs de segurança
 
-## 🎯 Conformidade
+## 🎯 Referências e Modelo de Ameaças
 
-### Padrões Seguidos
-- **NIST SP 800-63B**: Diretrizes para autenticação
-- **OWASP**: Práticas de segurança web
-- **RFC 2898**: Especificação PBKDF2
-- **RFC 7539**: Especificação ChaCha20-Poly1305 (via Fernet)
+### Referências técnicas
+- **Fernet spec** (cryptography.io): AES-128-CBC + HMAC-SHA256 com IV aleatório e timestamp.
+- **RFC 8018** (PKCS #5 v2.1): especificação do PBKDF2.
+- **OWASP Secrets Management Cheat Sheet**: priorizar variáveis de ambiente / cofres de segredos.
 
-### Certificações Implícitas
-- Uso de bibliotecas criptográficas amplamente testadas
-- Implementação seguindo melhores práticas da indústria
-- Validação contínua de integridade
+### O que este mecanismo protege (e o que não protege)
+| Cenário | Protegido? | Observação |
+|---|---|---|
+| API key versionada por engano no Git | ✅ | Arquivos `.enc`/`.bin` estão no `.gitignore` e a chave nunca é gravada em texto plano. |
+| Cópia dos arquivos para outra máquina | ✅ | A chave derivada depende do *fingerprint* do host; a descriptografia falha fora dele. |
+| Adulteração do arquivo criptografado | ✅ | O HMAC do Fernet rejeita qualquer payload modificado. |
+| Atacante com acesso ao **mesmo usuário/host** | ❌ | O *fingerprint* (hostname, SO, arquitetura, usuário) é reproduzível localmente: trata-se de **proteção em repouso contra vazamento acidental**, não de um cofre de segredos. |
+
+### Recomendação para produção
+Use a variável de ambiente `OPENWEATHER_API_KEY` (já suportada pela CLI) injetada por um cofre de segredos
+(GitHub Actions Secrets, Azure Key Vault, AWS Secrets Manager). O cofre local criptografado é indicado apenas
+para uso individual em estação de trabalho.
 
 ---
 
-**Desenvolvido por**: Roberto Carlos da Silva - Data Engineer  
-**Versão**: 1.0  
-**Data**: 2025-01-24  
-**Licença**: Uso interno e educacional
+**Desenvolvido por**: Roberto Carlos da Silva  
+**Versão**: 2.1  
+**Licença**: MIT (ver `LICENSE`)

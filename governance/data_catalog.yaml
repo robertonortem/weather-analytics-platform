@@ -1,4 +1,4 @@
-catalog_version: "2.0.0"
+catalog_version: "2.1.0"
 domain: "Meteorologia & Monitoramento Ambiental Brasil"
 platform: "Weather Analytics Platform"
 data_owner: "Roberto Carlos da Silva"
@@ -15,7 +15,7 @@ data_assets:
     object_type: table
     classification: publico
     lgpd_personal_data: false
-    description: "Payload JSON bruto imutável retornado pela API OpenWeatherMap com carimbo de ingestão e run_id."
+    description: "Payload JSON bruto imutável (append-only via trigger trg_bronze_immutable) retornado pela API OpenWeatherMap com carimbo de ingestão e run_id."
     source_system: "openweathermap_current_weather_v2.5"
     grain: "1 registro por chamada de cidade por execução ETL"
     sla_freshness_hours: 24

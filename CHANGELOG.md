@@ -5,6 +5,20 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.1.0] - 2026-12-16
+
+### ✨ Adicionado
+- **Imutabilidade da camada Bronze**: trigger `trg_bronze_immutable` torna `weather_raw_bronze` *append-only* (bloqueia `UPDATE`).
+- **Política de retenção executável**: `GovernanceService.apply_retention()` aplica os prazos de `retention_policy` do catálogo, com modo simulação (`--retention-report`) e expurgo (`--apply-retention`); execuções `RUNNING` nunca são expurgadas.
+- Testes de ciclo de vida (`tests/test_lifecycle.py`) e etapa de simulação de retenção no CI.
+
+### 🐛 Corrigido
+- `UnicodeEncodeError` da CLI em consoles Windows (cp1252) ao redirecionar a saída dos relatórios.
+- `SECURITY.md`: removida referência incorreta à RFC 7539 (ChaCha20-Poly1305 — o Fernet usa AES-128-CBC + HMAC-SHA256) e adicionado modelo de ameaças explícito.
+
+### 🗑️ Removido
+- `PROJETO_PORTFOLIO.md` (descrição da v1.0 desatualizada e com URL de clone incorreta; o README é a fonte única).
+
 ## [2.0.0] - 2026-12-16
 
 ### ✨ Adicionado

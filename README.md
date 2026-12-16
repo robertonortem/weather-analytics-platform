@@ -39,7 +39,8 @@ flowchart LR
   - [Glossário de Negócios (`governance/business_glossary.md`)](governance/business_glossary.md) — definições e fórmulas oficiais de KPIs.
   - [Linhagem de Dados (`governance/data_lineage.md`)](governance/data_lineage.md) — rastreabilidade ponta a ponta via `run_id` (UUID v4) e `data_source`.
   - [Classificação de Dados e LGPD (`governance/data_classification.md`)](governance/data_classification.md) — matriz de sensibilidade, controles e política de retenção.
-- **Segurança da Informação (`src/weather_analytics/security.py`):** proteção de credenciais em repouso com **Fernet (AES-128-CBC + HMAC-SHA256)** e derivação **PBKDF2-HMAC-SHA256 (100.000 iterações)** vinculada ao *fingerprint* do host (detalhes em [SECURITY.md](SECURITY.md)).
+- **Ciclo de Vida do Dado (v2.1):** camada Bronze **append-only** (trigger SQLite bloqueia `UPDATE` no payload bruto) e **política de retenção executável** lida do catálogo (`python main.py --retention-report` para simular, `--apply-retention` para expurgar).
+- **Segurança da Informação (`src/weather_analytics/security.py`):** API key via variável de ambiente `OPENWEATHER_API_KEY` ou cofre local com **Fernet (AES-128-CBC + HMAC-SHA256)** e derivação **PBKDF2-HMAC-SHA256 (100.000 iterações)** vinculada ao host — com modelo de ameaças documentado em [SECURITY.md](SECURITY.md).
 - **Observabilidade, Resiliência & FinOps:** *retry* com backoff exponencial, *rate limiting*, margem de segurança de 80% sobre a cota diária da API, logging estruturado e auditoria de execuções em `etl_runs`.
 - **DataOps & CI/CD (`.github/workflows/ci.yml`):** pipeline automatizado no GitHub Actions executando **Ruff** (lint), **Pytest** (testes unitários, integração Medallion, segurança e catálogo) e auditoria offline de governança a cada commit.
 
@@ -60,7 +61,7 @@ weather-analytics-platform/
 │   ├── config.py                       # Configurações, limites FinOps e cadastro canônico das 27 capitais
 │   ├── database.py                     # Transações SQLite, migração idempotente e Views Gold
 │   ├── quality.py                      # Data Quality Gate (9 regras + score + diagnóstico)
-│   ├── governance.py                   # Linhagem (etl_runs), auditoria Silver e validação de catálogo
+│   ├── governance.py                   # Linhagem (etl_runs), auditoria Silver, catálogo e retenção
 │   ├── etl.py                          # Pipeline ETL com retry/backoff, Bronze, Silver e Quarentena
 │   ├── analytics.py                    # Motor analítico Gold e dashboards executivos CLI
 │   ├── security.py                     # Criptografia Fernet (AES-128/PBKDF2) e cofre de API keys
@@ -68,7 +69,7 @@ weather-analytics-platform/
 │   ├── scheduler.py                    # Agendamento com governança de cota diária
 │   ├── platform.py                     # Orquestrador principal
 │   └── cli.py                          # Menu interativo completo
-├── tests/                              # Suíte Pytest (Qualidade, Medallion ETL, Segurança e Catálogo)
+├── tests/                              # Suíte Pytest (Qualidade, Medallion ETL, Ciclo de Vida, Segurança e Catálogo)
 ├── main.py                             # Entrypoint CLI (interativo + modo auditoria/dashboard offline)
 ├── pyproject.toml                      # Configuração de empacotamento, pytest e ruff
 └── requirements.txt                    # Dependências de produção
@@ -92,6 +93,9 @@ python main.py --governance-report
 
 # Dashboard Executivo a partir das Views Gold
 python main.py --dashboard
+
+# Ciclo de vida: simula a política de retenção declarada no catálogo (nada é apagado)
+python main.py --retention-report
 ```
 
 ### 3. Executar a suíte de testes e lint (DataOps)

@@ -147,6 +147,18 @@ def initialize_medallion_schema(db_path: Path) -> None:
             """
         )
 
+        # 4.1 Imutabilidade da camada Bronze: payload bruto nunca é alterado.
+        # Remoções só ocorrem pela política de retenção (GovernanceService.apply_retention).
+        cursor.execute(
+            """
+            CREATE TRIGGER IF NOT EXISTS trg_bronze_immutable
+            BEFORE UPDATE ON weather_raw_bronze
+            BEGIN
+                SELECT RAISE(ABORT, 'weather_raw_bronze e imutavel (append-only)');
+            END
+            """
+        )
+
         # 5. Índices de performance e rastreabilidade
         cursor.execute(
             "CREATE INDEX IF NOT EXISTS idx_city_time "
