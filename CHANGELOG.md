@@ -5,6 +5,22 @@ Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [2.0.0] - 2026-12-16
+
+### ✨ Adicionado
+- **Modularização (`src/weather_analytics/`)**: refatoração do monólito `main.py` em módulos coesos (`config`, `database`, `quality`, `governance`, `etl`, `analytics`, `security`, `observability`, `scheduler`, `platform`, `cli`) preservando `main.py` como entrypoint CLI com novos modos offline (`--governance-report` e `--dashboard`).
+- **Arquitetura Medallion (Bronze / Silver / Gold)**: tabelas `weather_raw_bronze`, `weather_data` (migração idempotente), `weather_quarantine`, `etl_runs` e Views Gold (`vw_gold_city_latest`, `vw_gold_regional_summary`, `vw_governance_quality_kpis`).
+- **Data Quality Gate**: 9 regras de contrato de dados (`DataQualityValidator`) com cálculo de *quality score* e roteamento de registros inconsistentes para quarentena.
+- **Artefatos de Governança (`governance/`)**: `data_catalog.yaml`, `business_glossary.md`, `data_lineage.md` e `data_classification.md` (matriz LGPD).
+- **DataOps CI/CD**: suíte `pytest` em `tests/` e pipeline GitHub Actions (`.github/workflows/ci.yml`) com `ruff`, testes e validação do catálogo.
+
+### 🐛 Corrigido
+- ID duplicado de Manaus em `Config.CITIES_WITH_IDS` (`3394023` → `3663517`).
+- Enriquecimento regional com normalização de acentos/caixa para eliminar falsos `'Unknown'`.
+- Proteção contra `logger_manager=None` no `WeatherETL`.
+- Implementação de *retry* real com backoff exponencial e remoção de defaults silenciosos `0.0` em campos numéricos ausentes.
+- URL de clone no `README.md` corrigida para `github.com/robertonortem/weather-analytics-platform`.
+
 ## [1.0.0] - 2025-01-24
 
 ### ✨ Adicionado

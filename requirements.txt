@@ -1,44 +1,5 @@
-# Weather Analytics Platform - Dependências
-# Sistema de análise meteorológica para capitais brasileiras
-# Desenvolvido por Roberto Carlos da Silva - Data Engineer
-
-# =============================================================================
-# DEPENDÊNCIAS EXTERNAS (instalar via pip)
-# =============================================================================
-
-# Cliente HTTP para comunicação com OpenWeatherMap API
+# Weather Analytics Platform - Dependências de Produção (v2.0)
 requests>=2.31.0
-
-# Sistema de agendamento para coletas automáticas
 schedule>=1.2.0
-
-# Criptografia para proteção de dados sensíveis
 cryptography>=41.0.0
-
-# =============================================================================
-# BIBLIOTECAS BUILT-IN DO PYTHON (não precisam ser instaladas)
-# =============================================================================
-
-# sqlite3 - Banco de dados SQLite (incluído na biblioteca padrão)
-# logging - Sistema de logs (incluído na biblioteca padrão)
-# datetime - Manipulação de datas e horários (incluído na biblioteca padrão)
-# pathlib - Manipulação de caminhos de arquivos (incluído na biblioteca padrão)
-# threading - Processamento paralelo (incluído na biblioteca padrão)
-# json - Manipulação de dados JSON (incluído na biblioteca padrão)
-# time - Operações de tempo (incluído na biblioteca padrão)
-# os - Operações do sistema operacional (incluído na biblioteca padrão)
-# sys - Parâmetros e funções específicas do sistema (incluído na biblioteca padrão)
-# base64 - Codificação/decodificação Base64 (incluído na biblioteca padrão)
-# hashlib - Funções de hash criptográficas (incluído na biblioteca padrão)
-# secrets - Geração de números aleatórios seguros (incluído na biblioteca padrão)
-# platform - Informações da plataforma (incluído na biblioteca padrão)
-# getpass - Entrada segura de senhas (incluído na biblioteca padrão)
-
-# =============================================================================
-# REQUISITOS DO SISTEMA
-# =============================================================================
-
-# Python 3.11+ (recomendado para melhor performance e recursos modernos)
-# Conexão com internet (para acessar OpenWeatherMap API)
-# ~10MB de espaço em disco (para banco de dados SQLite)
-# ~50MB de RAM durante execução
+PyYAML>=6.0.1

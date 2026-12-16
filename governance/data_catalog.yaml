@@ -1,0 +1,91 @@
+catalog_version: "2.0.0"
+domain: "Meteorologia & Monitoramento Ambiental Brasil"
+platform: "Weather Analytics Platform"
+data_owner: "Roberto Carlos da Silva"
+data_steward: "Engenharia e Governança de Dados"
+retention_policy:
+  bronze_raw_days: 90
+  silver_curated_days: 1095
+  quarantine_days: 180
+  audit_runs_days: 730
+
+data_assets:
+  - name: weather_raw_bronze
+    layer: bronze
+    object_type: table
+    classification: publico
+    lgpd_personal_data: false
+    description: "Payload JSON bruto imutável retornado pela API OpenWeatherMap com carimbo de ingestão e run_id."
+    source_system: "openweathermap_current_weather_v2.5"
+    grain: "1 registro por chamada de cidade por execução ETL"
+    sla_freshness_hours: 24
+    lineage_upstream:
+      - "OpenWeatherMap Current Weather REST API v2.5"
+
+  - name: weather_data
+    layer: silver
+    object_type: table
+    classification: publico
+    lgpd_personal_data: false
+    description: "Base padronizada, enriquecida (região/UF canônicos) e validada pelo Data Quality Gate."
+    source_system: "openweathermap_current_weather_v2.5"
+    grain: "1 leitura meteorológica única por (city_name, api_timestamp)"
+    primary_key: ["id"]
+    natural_key: ["city_name", "api_timestamp"]
+    sla_freshness_hours: 24
+    quality_rules:
+      - "Completude de campos obrigatórios (city_name, temperature, pressure, humidity, api_timestamp)"
+      - "Temperatura entre -20°C e 55°C; pressão entre 870 e 1085 hPa; umidade entre 0% e 100%"
+      - "Consistência térmica: temp_min <= temp_max"
+      - "Conformidade geográfica: região válida do IBGE e coordenadas dentro do território brasileiro"
+    lineage_upstream:
+      - "weather_raw_bronze"
+
+  - name: weather_quarantine
+    layer: governance
+    object_type: table
+    classification: interno
+    lgpd_personal_data: false
+    description: "Quarentena de registros reprovados no Data Quality Gate com motivo estruturado (failed_rules) e score."
+    grain: "1 registro por violação de contrato de dados"
+    lineage_upstream:
+      - "weather_raw_bronze"
+
+  - name: etl_runs
+    layer: observability
+    object_type: table
+    classification: interno
+    lgpd_personal_data: false
+    description: "Registro de linhagem e observabilidade por execução do pipeline (duração, volume, cotas de API e quality_score)."
+    primary_key: ["run_id"]
+    grain: "1 registro por execução do pipeline ETL"
+
+  - name: vw_gold_city_latest
+    layer: gold
+    object_type: view
+    classification: publico
+    lgpd_personal_data: false
+    description: "Visão analítica da última leitura válida por capital brasileira com metadados de origem e score de qualidade."
+    lineage_upstream:
+      - "weather_data"
+
+  - name: vw_gold_regional_summary
+    layer: gold
+    object_type: view
+    classification: publico
+    lgpd_personal_data: false
+    description: "Agregação executiva por macrorregião brasileira (médias, mínimos, máximos e cobertura de capitais)."
+    lineage_upstream:
+      - "weather_data"
+
+  - name: vw_governance_quality_kpis
+    layer: gold
+    object_type: view
+    classification: interno
+    lgpd_personal_data: false
+    description: "Painel consolidado de KPIs de Governança, Qualidade, Quarentena e Linhagem das camadas Bronze/Silver."
+    lineage_upstream:
+      - "weather_raw_bronze"
+      - "weather_data"
+      - "weather_quarantine"
+      - "etl_runs"

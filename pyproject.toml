@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weather-analytics-platform"
+version = "2.0.0"
+description = "Plataforma modular de Engenharia e Governança de Dados (Medallion, Data Quality, Linhagem e Segurança)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Roberto Carlos da Silva" }]
+dependencies = [
+    "requests>=2.31.0",
+    "schedule>=1.2.0",
+    "cryptography>=41.0.0",
+    "PyYAML>=6.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-v"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

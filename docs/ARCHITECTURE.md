@@ -1,216 +1,39 @@
-# 🏗️ Arquitetura do Weather Analytics Platform
+# 🏗️ Arquitetura — Weather Analytics Platform (v2.0)
 
-## 📋 Visão Geral
+## Visão Geral
 
-O Weather Analytics Platform é um sistema completo de análise meteorológica que demonstra capacidades avançadas em coleta, processamento e análise de dados meteorológicos em tempo real de todas as 27 capitais brasileiras.
-
-## 🎯 Objetivos do Sistema
-
-- ✅ **Demonstrar Expertise** em Data Engineering
-- ✅ **Coletar Dados Reais** de 27 capitais brasileiras
-- ✅ **Processar Informações** meteorológicas em tempo real
-- ✅ **Analisar Padrões** climáticos regionais
-- ✅ **Visualizar Resultados** em dashboards executivos
-
-## 🏛️ Arquitetura Geral
-
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   OpenWeather   │───▶│   ETL Pipeline   │───▶│   SQLite DB     │
-│      API        │    │   (Extract)      │    │   (Load)        │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-                                │
-                                ▼
-                       ┌─────────────────┐    ┌─────────────────┐
-                       │   Analytics     │───▶│  Visualization  │
-                       │   Engine        │    │   Dashboard     │
-                       └─────────────────┘    └─────────────────┘
-```
-
-## 🔧 Componentes Principais
-
-### 1. **WeatherETL** - Pipeline de Dados
-- **Responsabilidade**: Coleta e transformação de dados
-- **Tecnologias**: Python, Requests, SQLite
-- **Padrões**: Circuit Breaker, Retry Logic, Rate Limiting
-
-### 2. **WeatherAnalytics** - Motor de Análise
-- **Responsabilidade**: Processamento estatístico
-- **Tecnologias**: SQL, Python Statistics
-- **Funcionalidades**: Análise regional, estatísticas descritivas
-
-### 3. **WeatherVisualization** - Dashboard Executivo
-- **Responsabilidade**: Apresentação de resultados
-- **Tecnologias**: ASCII Art, Formatação Profissional
-- **Características**: Layout enterprise, tipografia premium
-
-### 4. **DatabaseManager** - Gerenciamento de Dados
-- **Responsabilidade**: Persistência e acesso aos dados
-- **Tecnologias**: SQLite, Context Managers
-- **Recursos**: Índices otimizados, transações seguras
-
-## 📊 Fluxo de Dados
-
-### **Fase 1: Extração (Extract)**
-```
-API Call → Rate Limiting → Error Handling → Data Validation
-```
-
-### **Fase 2: Transformação (Transform)**
-```
-Raw Data → Data Mapping → Regional Classification → Data Enrichment
-```
-
-### **Fase 3: Carregamento (Load)**
-```
-Processed Data → Database Transaction → Index Update → Commit
-```
-
-### **Fase 4: Análise (Analytics)**
-```
-Stored Data → Statistical Queries → Regional Analysis → Insights Generation
-```
-
-### **Fase 5: Visualização (Visualization)**
-```
-Analysis Results → Dashboard Formatting → Executive Presentation → Report Generation
-```
-
-## 🗄️ Modelo de Dados
-
-### **Tabela: weather_data**
-```sql
-CREATE TABLE weather_data (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    city_name TEXT NOT NULL,
-    country TEXT NOT NULL,
-    region TEXT,
-    state TEXT,
-    latitude REAL,
-    longitude REAL,
-    temperature REAL NOT NULL,
-    feels_like REAL NOT NULL,
-    temp_min REAL,
-    temp_max REAL,
-    pressure REAL NOT NULL,
-    humidity INTEGER NOT NULL,
-    wind_speed REAL,
-    wind_direction INTEGER,
-    weather_main TEXT NOT NULL,
-    weather_description TEXT NOT NULL,
-    cloudiness INTEGER,
-    visibility INTEGER,
-    api_timestamp TIMESTAMP NOT NULL,
-    collected_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE(city_name, api_timestamp)
-);
-```
-
-### **Índices para Performance**
-```sql
-CREATE INDEX idx_city_time ON weather_data(city_name, collected_at);
-CREATE INDEX idx_temperature ON weather_data(temperature);
-```
-
-## 🔄 Padrões de Design Implementados
-
-### **1. Circuit Breaker Pattern**
-- **Objetivo**: Tolerância a falhas da API
-- **Implementação**: Retry logic com backoff exponencial
-- **Benefício**: Sistema resiliente a instabilidades
-
-### **2. Rate Limiting**
-- **Objetivo**: Respeitar limites da API
-- **Implementação**: Pausa controlada entre chamadas
-- **Benefício**: Evita throttling e bloqueios
-
-### **3. Context Manager**
-- **Objetivo**: Gerenciamento seguro de recursos
-- **Implementação**: DatabaseManager com __enter__/__exit__
-- **Benefício**: Conexões sempre fechadas adequadamente
-
-### **4. Data Validation**
-- **Objetivo**: Qualidade dos dados
-- **Implementação**: Validação de campos obrigatórios
-- **Benefício**: Dados consistentes e confiáveis
-
-## 📈 Métricas e Monitoramento
-
-### **Estatísticas de API**
-- Total de chamadas realizadas
-- Taxa de sucesso/falha
-- Tempo médio de resposta
-- Registros inseridos
-
-### **Estatísticas de Dados**
-- Total de registros coletados
-- Cidades processadas
-- Cobertura regional
-- Qualidade dos dados
-
-## 🚀 Escalabilidade
-
-### **Horizontal Scaling**
-- Processamento paralelo de cidades
-- Múltiplas instâncias do sistema
-- Distribuição de carga
-
-### **Vertical Scaling**
-- Otimização de queries
-- Índices de banco de dados
-- Cache de resultados
-
-## 🔒 Segurança
-
-### **Sistema de Criptografia**
-- **Algoritmo**: Fernet (AES-128 + HMAC-SHA256)
-- **Derivação de chave**: PBKDF2-HMAC-SHA256 com 100.000 iterações
-- **Fingerprint do sistema**: Chave vinculada ao computador específico
-- **Armazenamento seguro**: API keys criptografadas temporariamente
-
-### **Proteção de Dados**
-- **Validação de entrada**: Sanitização de dados da API
-- **Transações seguras**: Context managers para banco de dados
-- **Logs de segurança**: Auditoria de operações sensíveis
-- **Limpeza automática**: Remoção de arquivos temporários
-
-## 📊 Performance
-
-### **Otimizações Implementadas**
-- Índices de banco de dados
-- Rate limiting inteligente
-- Processamento eficiente
-- Cache de configurações
-
-### **Métricas de Performance**
-- ~0.3s por cidade (com rate limiting)
-- ~30-35s para coleta completa de 27 cidades
-- Taxa de sucesso >95% das chamadas de API
-- Uso eficiente de memória (~50MB durante execução)
-- Barras de progresso para feedback visual
-
-## 🎯 Demonstração de Capacidades
-
-### **Data Engineering**
-- ✅ ETL Pipeline completo
-- ✅ Processamento em tempo real
-- ✅ Arquitetura escalável
-- ✅ Monitoramento e métricas
-
-### **Software Engineering**
-- ✅ Código limpo e bem documentado
-- ✅ Padrões de design (Circuit Breaker, Context Manager)
-- ✅ Tratamento robusto de erros
-- ✅ Sistema de logging profissional
-- ✅ Criptografia para segurança de dados
-
-### **Analytics**
-- ✅ Estatística descritiva
-- ✅ Análise regional
-- ✅ Insights automáticos
-- ✅ Visualizações profissionais
+A versão 2.0 evolui a plataforma para uma **Arquitetura Medallion (Bronze, Silver e Gold)** em Python modular (`src/weather_analytics/`) + SQLite, incorporando controles nativos de **Governança de Dados**, **Qualidade de Dados (Data Quality Gate + Quarentena)**, **Linhagem de Execuções (`etl_runs`)**, **Observabilidade/FinOps** e **CI/CD DataOps**.
 
 ---
 
-**Desenvolvido por Roberto Carlos da Silva - Data Engineer**
+## Camadas de Dados (Medallion Architecture)
 
+| Camada | Objeto SQLite | Responsabilidade | Governança & Controles |
+|---|---|---|---|
+| **Bronze** | `weather_raw_bronze` | Persistência imutável do payload JSON bruto da API OpenWeatherMap | `run_id`, `data_source`, `http_status`, `ingested_at` |
+| **Silver** | `weather_data` | Base limpa, padronizada e enriquecida com UF/macrorregião canônica (IBGE) | Data Quality Gate (9 regras), chave natural única `(city_name, api_timestamp)`, `quality_score`, `run_id` |
+| **Quarentena** | `weather_quarantine` | Isolamento de registros reprovados no contrato de dados | `failed_rules`, `quality_score`, `raw_record`, `run_id` |
+| **Observabilidade** | `etl_runs` | Auditoria e linhagem por ciclo do pipeline ETL | `run_id` (UUID v4), `duration_ms`, `api_calls_total`, `records_valid`, `records_quarantined`, `quality_score_avg`, `status` |
+| **Gold** | `vw_gold_city_latest`<br/>`vw_gold_regional_summary`<br/>`vw_governance_quality_kpis` | Views analíticas prontas para consumo executivo e monitoramento de governança | Derivadas exclusivamente de registros Silver válidos |
+
+---
+
+## Componentes Modulares (`src/weather_analytics/`)
+
+1. **`config.py`:** configurações centralizadas, parâmetros de retry/backoff, margem de segurança de cota diária (80% FinOps) e cadastro canônico das 27 capitais com normalização textual (tolerante a acentos/caixa).
+2. **`database.py`:** `DatabaseManager` transacional (commit/rollback automático) e `initialize_medallion_schema()`, com migração idempotente que preserva bancos v1 legados.
+3. **`quality.py`:** `DataQualityValidator` aplicando 9 regras de contrato (completude, domínio físico, consistência térmica, geografia Brasil e validade temporal) e calculando `quality_score`.
+4. **`governance.py`:** `GovernanceService` para abertura/fechamento de `etl_runs`, auditoria da camada Silver e validação automática de aderência entre `governance/data_catalog.yaml` e o banco SQLite.
+5. **`etl.py`:** `WeatherETL` com cliente HTTP resiliente (*retry* com backoff exponencial + *rate limiting*), gravação Bronze, passagem obrigatória pelo Data Quality Gate e roteamento Silver/Quarentena.
+6. **`security.py`:** `SecureCrypto` (Fernet AES-128-CBC + HMAC-SHA256 com PBKDF2 100k iterações) e `APIKeyManager` com validação de fingerprint local.
+7. **`analytics.py` / `cli.py` / `scheduler.py` / `platform.py`:** consumo das Views Gold, agendamento respeitando cota diária e interface CLI interativa + comandos offline (`--governance-report`, `--dashboard`).
+
+---
+
+## Artefatos Formais de Governança
+
+- [Catálogo de Dados](../governance/data_catalog.yaml)
+- [Glossário de Negócios](../governance/business_glossary.md)
+- [Linhagem de Dados](../governance/data_lineage.md)
+- [Classificação de Dados e LGPD](../governance/data_classification.md)
+- [Política de Segurança](../SECURITY.md)
